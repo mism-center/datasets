@@ -1,0 +1,730 @@
+schema_version: "0.1"
+
+model:
+  name:
+    value: "vivarium-chemotaxis"
+    source: "setup.py:12"
+    confidence: high
+  short_description:
+    value: "Multi-scale Vivarium model of Escherichia coli chemotaxis integrating chemoreceptor signaling, flagellar motor activity, proton motive force, and cell-level processes (metabolism, transport, gene expression, division)."
+    source: "README.md:1-18"
+    confidence: high
+  long_description:
+    value: "Vivarium-chemotaxis is the reference implementation accompanying Agmon & Spangler (Entropy 2020, 22, 1101), 'A Multi-Scale Approach to Modeling E. coli Chemotaxis'. The Chemotaxis Master composite couples: Monod–Wyman–Changeux Tar/Tsr chemoreceptor cluster (Endres & Wingreen 2006), CheY-P phosphorylation + veto-model flagellar motor (Kollmann 2005; Mears 2014; Sneddon, Pontius, Emonet 2012), membrane-potential / proton motive force, and metabolism/transport/transcription/translation/complexation/degradation processes imported from vivarium-cell. Cells exist as agents in a 2D lattice with diffusible ligand fields."
+    source: "README.md; chemotaxis/composites/chemotaxis_master.py:1-50; chemotaxis/processes/flagella_motor.py:30-46"
+    confidence: high
+  version:
+    value: "0.0.2"
+    source: "setup.py:13"
+    confidence: high
+  identifier:
+    scheme: "url"
+    value: "https://github.com/vivarium-collective/vivarium-chemotaxis"
+    source: "setup.py:21"
+  model_class:
+    - value: "agent-based model"
+      iri: "http://identifiers.org/mamo/MAMO_0000024"
+      ontology_label: "agent-based model"
+      ontology: "mamo"
+      mapping_confidence: high
+      source: "README.md:14 (Chemotaxis Master Composite); chemotaxis/experiments/paper_experiments.py:30-31 (agent_environment_experiment, make_agent_ids); composites import Lattice / StaticLattice from vivarium-cell"
+      confidence: high
+    - value: "ordinary differential equation model"
+      iri: "http://identifiers.org/mamo/MAMO_0000046"
+      ontology_label: "ordinary differential equation model"
+      ontology: "mamo"
+      mapping_confidence: high
+      source: "chemotaxis/processes/chemoreceptor_cluster.py:179-185 (d_methyl = adapt_rate * (k_meth*CheR*(1-P_on) - k_demeth*CheB*P_on)*timestep); flagella_motor.py CheY-P kinetic rate equations (k_y, k_z, gamma_y); membrane_potential.py Goldman/Nernst-style potential ODEs"
+      confidence: high
+    - value: "Markov model"
+      iri: "http://identifiers.org/mamo/MAMO_0000193"
+      ontology_label: "Markov model"
+      ontology: "mamo"
+      mapping_confidence: medium
+      source: "chemotaxis/processes/flagella_motor.py:60-72 (per-flagellum CCW<->CW two-state switching with rates parameterized by free-energy barriers g_0, g_1 — Sneddon, Pontius & Emonet 2012)"
+      confidence: medium
+  formalism:
+    - value: "ordinary differential equation"
+      iri: "http://identifiers.org/mamo/MAMO_0000046"
+      ontology_label: "ordinary differential equation model"
+      ontology: "mamo"
+      mapping_confidence: medium
+      source: "chemotaxis/processes/chemoreceptor_cluster.py:179-185; flagella_motor.py CheY-P kinetics"
+      confidence: high
+    - value: "discrete-time stochastic process (Markov chain)"
+      iri: "http://identifiers.org/mamo/MAMO_0000193"
+      ontology_label: "Markov model"
+      ontology: "mamo"
+      mapping_confidence: medium
+      source: "chemotaxis/processes/flagella_motor.py (random.random() for CCW/CW switch decisions per timestep)"
+      confidence: medium
+  determinism: "hybrid"
+  time_dynamics: "discrete"
+  spatial: "2D"
+  multi_scale: true
+  biology:
+    organisms:
+      - value: "Escherichia coli"
+        iri: "http://purl.obolibrary.org/obo/NCBITaxon_562"
+        ontology_label: "Escherichia coli"
+        ontology: "ncbitaxon"
+        mapping_confidence: high
+        source: "README.md:5 (Agmon & Spangler 2020 'A Multi-Scale Approach to Modeling E. coli Chemotaxis')"
+        confidence: high
+    cell_types: []
+    anatomy: []
+    biological_processes:
+      - value: "chemotaxis"
+        iri: "http://purl.obolibrary.org/obo/GO_0006935"
+        ontology_label: "chemotaxis"
+        ontology: "go"
+        mapping_confidence: high
+        source: "README.md:1-5; package name"
+        confidence: high
+      - value: "signal transduction"
+        iri: "http://purl.obolibrary.org/obo/GO_0007165"
+        ontology_label: "signal transduction"
+        ontology: "go"
+        mapping_confidence: high
+        source: "chemotaxis/processes/chemoreceptor_cluster.py:49-94 (MWC two-state receptor signaling); flagella_motor.py CheY-P phosphorelay"
+        confidence: high
+      - value: "protein methylation"
+        iri: "http://purl.obolibrary.org/obo/GO_0006479"
+        ontology_label: "protein methylation"
+        ontology: "go"
+        mapping_confidence: high
+        source: "chemotaxis/processes/chemoreceptor_cluster.py:84-86,101 (k_meth, k_demeth, n_methyl on receptor cluster; CheR methyltransferase / CheB methylesterase)"
+        confidence: high
+    molecular_entities:
+      - value: "methyl-aspartate (MeAsp)"
+        iri: "http://purl.obolibrary.org/obo/CHEBI_47980"
+        ontology_label: "threo-3-methyl-L-aspartic acid"
+        ontology: "chebi"
+        mapping_confidence: medium
+        source: "chemotaxis/processes/chemoreceptor_cluster.py:26-27,80-93 (DEFAULT_LIGAND = 'MeAsp'; Tar-MeAsp binding constants)"
+        confidence: medium
+      - value: "L-aspartic acid"
+        iri: "http://purl.obolibrary.org/obo/CHEBI_17053"
+        ontology_label: "L-aspartic acid"
+        ontology: "chebi"
+        mapping_confidence: high
+        source: "chemotaxis/processes/chemoreceptor_cluster.py:91-92 (K_Tar dissociation constants for Tar–Asp from Emonet05)"
+        confidence: medium
+    proteins_genes:
+      - value: "Tar (methyl-accepting chemotaxis protein II)"
+        identifier:
+          scheme: "uniprot"
+          value: null
+        source: "chemotaxis/processes/chemoreceptor_cluster.py:108-111 (n_Tar, K_Tar_off, K_Tar_on)"
+        confidence: high
+      - value: "Tsr (methyl-accepting chemotaxis protein I)"
+        identifier: { scheme: "uniprot", value: null }
+        source: "chemotaxis/processes/chemoreceptor_cluster.py:109-113"
+        confidence: high
+      - value: "CheR (methyltransferase)"
+        identifier: { scheme: "uniprot", value: null }
+        source: "chemotaxis/processes/chemoreceptor_cluster.py:103,165"
+        confidence: high
+      - value: "CheB (methylesterase)"
+        identifier: { scheme: "uniprot", value: null }
+        source: "chemotaxis/processes/chemoreceptor_cluster.py:104-105,166"
+        confidence: high
+      - value: "CheY"
+        identifier: { scheme: "uniprot", value: null }
+        source: "chemotaxis/processes/flagella_motor.py:84-85"
+        confidence: high
+      - value: "CheZ (phosphatase)"
+        identifier: { scheme: "uniprot", value: null }
+        source: "chemotaxis/processes/flagella_motor.py:86"
+        confidence: high
+      - value: "CheA"
+        identifier: { scheme: "uniprot", value: null }
+        source: "chemotaxis/processes/flagella_motor.py:87"
+        confidence: high
+  authors:
+    - name: "Eran Agmon"
+      affiliation: "Stanford University"
+      orcid: null
+      role: "author"
+      source: "setup.py:19-20 (author='Eran Agmon, Ryan Spangler'; eagmon@stanford.edu)"
+    - name: "Ryan Spangler"
+      affiliation: null
+      orcid: null
+      role: "co-author"
+      source: "setup.py:19-20"
+  contacts:
+    - name: "Eran Agmon"
+      role: "corresponding author"
+      email: "eagmon@stanford.edu"
+      affiliation: "Stanford University"
+      source: "setup.py:20"
+    - name: "Ryan Spangler"
+      role: "maintainer"
+      email: "ryan.spangler@gmail.com"
+      affiliation: null
+      source: "setup.py:20"
+  license:
+    spdx_id: "MIT"
+    source: "LICENSE; setup.py:22"
+    confidence: high
+  references:
+    - title: "A Multi-Scale Approach to Modeling E. coli Chemotaxis"
+      doi: "10.3390/e22101101"
+      pmid: null
+      url: "https://www.mdpi.com/1099-4300/22/10/1101"
+      source: "README.md:3-5"
+    - title: "Precise adaptation in bacterial chemotaxis through assistance neighborhoods (Endres & Wingreen, 2006)"
+      doi: null
+      pmid: null
+      url: null
+      source: "chemotaxis/processes/chemoreceptor_cluster.py:54-56,93"
+    - title: "Design principles of a bacterial signalling network (Kollmann, Lovdok, Bartholome, Timmer, Sourjik, 2005, Nature)"
+      doi: null
+      pmid: null
+      url: null
+      source: "chemotaxis/processes/flagella_motor.py:35-37"
+    - title: "Escherichia coli swimming is robust against variations in flagellar number (Mears, Koirala, Rao, Golding, Chemla, 2014, eLife)"
+      doi: null
+      pmid: null
+      url: null
+      source: "chemotaxis/processes/flagella_motor.py:40-42"
+    - title: "Stochastic coordination of multiple actuators reduces latency and improves chemotactic response in bacteria (Sneddon, Pontius, Emonet, 2012)"
+      doi: null
+      pmid: null
+      url: null
+      source: "chemotaxis/processes/flagella_motor.py:44-46"
+  related_resources:
+    - qualifier: "bqmodel:isDerivedFrom"
+      identifier: { scheme: "url", value: "https://github.com/vivarium-collective/vivarium-cell" }
+      source: "setup.py:28 (install_requires vivarium-cell==0.0.23); README.md:18"
+    - qualifier: "bqmodel:isDerivedFrom"
+      identifier: { scheme: "url", value: "https://github.com/vivarium-collective/vivarium-core" }
+      source: "setup.py:29"
+    - qualifier: "bqmodel:isDescribedBy"
+      identifier: { scheme: "doi", value: "10.3390/e22101101" }
+      source: "README.md:3-5"
+
+execution:
+  status: "characterized"
+  language:
+    name: "Python"
+    version_constraint: ">=3"
+    iri: "http://www.ebi.ac.uk/swo/SWO_0000118"
+    ontology: "swo"
+    source: "README.md:30 (Python 3); setup.py"
+  environment_kind:
+    value: "pip"
+    source: "README.md:22-39; setup.py; requirements.txt"
+  dependencies:
+    runtime:
+      - name: "vivarium-cell"
+        version_constraint: "==0.0.23"
+        source: "setup.py:28"
+      - name: "vivarium-core"
+        version_constraint: "==0.0.34"
+        source: "setup.py:29"
+      - name: "pymunk"
+        version_constraint: "==5.6.0"
+        source: "setup.py:30"
+      - name: "numpy"
+        version_constraint: null
+        source: "README.md:32-34 (install numpy first); chemotaxis/processes/flagella_motor.py:13"
+      - name: "scipy"
+        version_constraint: null
+        source: "chemotaxis/processes/membrane_potential.py:10"
+    optional: []
+    system:
+      - name: "MongoDB"
+        version_constraint: null
+        source: "README.md:42-45 (required for larger experiments with database emitter)"
+  containers: []
+  compute:
+    cpu_cores:
+      value: null
+      source: null
+      confidence: none
+    memory_gb:
+      value: null
+      source: null
+      confidence: none
+    gpu_required:
+      value: false
+      source: "no GPU references in code or README"
+      confidence: inferred
+    parallelism: "single"
+    typical_runtime:
+      value: null
+      unit: null
+      source: null
+      confidence: none
+  entry_points:
+    - command: "python chemotaxis/experiments/paper_experiments.py <figure_id>"
+      purpose: "Reproduce a specific figure from Agmon & Spangler 2020 (figure_id in 3b, 5a, 5b, 5c, 5d, 6a, 6b, 6c, 7a, 7b, 7c, 7d)."
+      arguments:
+        - name: "figure_id"
+          description: "Paper figure identifier"
+          default: null
+      source: "README.md:60-64; chemotaxis/experiments/paper_experiments.py:9-14"
+    - command: "python chemotaxis/processes/chemoreceptor_cluster.py"
+      purpose: "Standalone run of the MWC chemoreceptor cluster process."
+      arguments: []
+      source: "README.md:49-52"
+    - command: "python chemotaxis/composites/chemotaxis_flagella.py"
+      purpose: "Run the chemoreceptor+flagella composite."
+      arguments: []
+      source: "README.md:55-57"
+    - command: "python chemotaxis/composites/chemotaxis_master.py"
+      purpose: "Run the full multi-process Chemotaxis Master composite."
+      arguments: []
+      source: "chemotaxis/composites/chemotaxis_master.py"
+  tests:
+    framework: "pytest"
+    invocation: "pytest      # all; pytest -m 'not slow' for fast subset"
+    source: "README.md:66-75; pytest.ini"
+  notes: "Tests run as doctest modules over the chemotaxis package (pytest.ini: --doctest-modules)."
+
+io:
+  inputs:
+    parameters:
+      - name: "ligand_id"
+        description: "Name of the external attractant ligand sensed by the receptor cluster."
+        default_value: "MeAsp"
+        unit: null
+        biological_meaning:
+          value: "chemoattractant ligand identity"
+          iri: null
+        source: "chemotaxis/processes/chemoreceptor_cluster.py:27,98"
+        confidence: high
+      - name: "initial_ligand"
+        description: "Initial extracellular ligand concentration; cluster is pre-equilibrated to steady state at this value."
+        default_value: 5.0
+        unit:
+          value: "millimolar"
+          iri: "http://purl.obolibrary.org/obo/UO_0000063"
+          ontology_label: "millimolar"
+          ontology: "uo"
+          mapping_confidence: high
+        biological_meaning:
+          value: "extracellular attractant concentration"
+          iri: null
+        source: "chemotaxis/processes/chemoreceptor_cluster.py:99,107-113 (mM dissociation constants in adjacent fields)"
+        confidence: medium
+      - name: "n_Tar"
+        description: "Number of Tar receptors per cluster."
+        default_value: 6
+        unit: null
+        biological_meaning:
+          value: "Tar receptor stoichiometry"
+          iri: null
+        source: "chemotaxis/processes/chemoreceptor_cluster.py:108"
+        confidence: high
+      - name: "n_Tsr"
+        description: "Number of Tsr receptors per cluster."
+        default_value: 12
+        unit: null
+        biological_meaning:
+          value: "Tsr receptor stoichiometry"
+          iri: null
+        source: "chemotaxis/processes/chemoreceptor_cluster.py:109"
+        confidence: high
+      - name: "K_Tar_off"
+        description: "MeAsp dissociation constant for Tar in off state (Endres & Wingreen 2006)."
+        default_value: 0.02
+        unit:
+          value: "millimolar"
+          iri: "http://purl.obolibrary.org/obo/UO_0000063"
+          ontology_label: "millimolar"
+          ontology: "uo"
+          mapping_confidence: high
+        biological_meaning:
+          value: "binding affinity"
+          iri: null
+        source: "chemotaxis/processes/chemoreceptor_cluster.py:80-81,110"
+        confidence: high
+      - name: "K_Tar_on"
+        description: "MeAsp dissociation constant for Tar in on state."
+        default_value: 0.5
+        unit:
+          value: "millimolar"
+          iri: "http://purl.obolibrary.org/obo/UO_0000063"
+          ontology_label: "millimolar"
+          ontology: "uo"
+          mapping_confidence: high
+        biological_meaning: { value: "binding affinity", iri: null }
+        source: "chemotaxis/processes/chemoreceptor_cluster.py:111"
+        confidence: high
+      - name: "K_Tsr_off"
+        description: "MeAsp dissociation constant for Tsr in off state."
+        default_value: 100.0
+        unit:
+          value: "millimolar"
+          iri: "http://purl.obolibrary.org/obo/UO_0000063"
+          ontology_label: "millimolar"
+          ontology: "uo"
+          mapping_confidence: high
+        biological_meaning: { value: "binding affinity", iri: null }
+        source: "chemotaxis/processes/chemoreceptor_cluster.py:112"
+        confidence: high
+      - name: "K_Tsr_on"
+        description: "MeAsp dissociation constant for Tsr in on state."
+        default_value: 1.0e7
+        unit:
+          value: "millimolar"
+          iri: "http://purl.obolibrary.org/obo/UO_0000063"
+          ontology_label: "millimolar"
+          ontology: "uo"
+          mapping_confidence: high
+        biological_meaning: { value: "binding affinity", iri: null }
+        source: "chemotaxis/processes/chemoreceptor_cluster.py:113"
+        confidence: high
+      - name: "k_meth"
+        description: "Catalytic rate of receptor methylation by CheR."
+        default_value: 0.0625
+        unit: null
+        biological_meaning:
+          value: "rate constant (methylation)"
+          iri: "http://purl.obolibrary.org/obo/GO_0006479"
+          ontology_label: "protein methylation"
+          ontology: "go"
+          mapping_confidence: medium
+        source: "chemotaxis/processes/chemoreceptor_cluster.py:114"
+        confidence: high
+      - name: "k_demeth"
+        description: "Catalytic rate of receptor demethylation by CheB."
+        default_value: 0.0714
+        unit: null
+        biological_meaning: { value: "rate constant (demethylation)", iri: null }
+        source: "chemotaxis/processes/chemoreceptor_cluster.py:115"
+        confidence: high
+      - name: "adapt_rate"
+        description: "Adaptation rate relative to wild-type; encodes cell-to-cell variability in CheR/CheB."
+        default_value: 1.2
+        unit: null
+        biological_meaning: { value: "adaptation rate", iri: null }
+        source: "chemotaxis/processes/chemoreceptor_cluster.py:116"
+        confidence: high
+      - name: "n_flagella"
+        description: "Number of flagella per cell."
+        default_value: 4
+        unit: null
+        biological_meaning: { value: "flagellar stoichiometry", iri: null }
+        source: "chemotaxis/processes/flagella_motor.py:51,55"
+        confidence: high
+      - name: "k_y"
+        description: "CheY phosphorylation rate constant."
+        default_value: 100.0
+        unit:
+          value: "per micromolar per second"
+          iri: null
+          ontology_label: null
+          ontology: "uo"
+          mapping_confidence: none
+        biological_meaning: { value: "phosphorylation rate constant", iri: null }
+        source: "chemotaxis/processes/flagella_motor.py:58"
+        confidence: high
+      - name: "k_z"
+        description: "CheY-P dephosphorylation rate (CheZ-mediated)."
+        default_value: 30.0
+        unit: null
+        biological_meaning: { value: "dephosphorylation rate constant", iri: null }
+        source: "chemotaxis/processes/flagella_motor.py:59"
+        confidence: high
+      - name: "gamma_y"
+        description: "CheY-P spontaneous decay rate constant."
+        default_value: 0.1
+        unit: null
+        biological_meaning: { value: "rate constant", iri: null }
+        source: "chemotaxis/processes/flagella_motor.py:60"
+        confidence: high
+      - name: "omega"
+        description: "Characteristic motor CCW/CW switch frequency (Sneddon 2012)."
+        default_value: 1.3
+        unit:
+          value: "per second"
+          iri: null
+          ontology_label: null
+          ontology: "uo"
+          mapping_confidence: none
+        biological_meaning: { value: "motor switching rate", iri: null }
+        source: "chemotaxis/processes/flagella_motor.py:66"
+        confidence: high
+      - name: "g_0"
+        description: "Free-energy barrier for CCW->CW transition."
+        default_value: 40
+        unit: { value: "k_B*T (thermal energy)", iri: null, ontology_label: null, ontology: "uo", mapping_confidence: none }
+        biological_meaning: { value: "free-energy barrier", iri: null }
+        source: "chemotaxis/processes/flagella_motor.py:67"
+        confidence: high
+      - name: "g_1"
+        description: "Free-energy barrier for CW->CCW transition."
+        default_value: 40
+        unit: { value: "k_B*T", iri: null, ontology_label: null, ontology: "uo", mapping_confidence: none }
+        biological_meaning: { value: "free-energy barrier", iri: null }
+        source: "chemotaxis/processes/flagella_motor.py:68"
+        confidence: high
+      - name: "K_D"
+        description: "Binding constant of CheY-P at flagellar motor base."
+        default_value: 3.06
+        unit:
+          value: "micromolar"
+          iri: "http://purl.obolibrary.org/obo/UO_0000064"
+          ontology_label: "micromolar"
+          ontology: "uo"
+          mapping_confidence: medium
+        biological_meaning: { value: "binding affinity", iri: null }
+        source: "chemotaxis/processes/flagella_motor.py:69"
+        confidence: medium
+      - name: "expected_pmf"
+        description: "Resting proton motive force used to scale thrust/run/tumble forces."
+        default_value: -140
+        unit:
+          value: "millivolt"
+          iri: "http://purl.obolibrary.org/obo/UO_0000247"
+          ontology_label: "millivolt"
+          ontology: "uo"
+          mapping_confidence: high
+        biological_meaning: { value: "proton motive force", iri: null }
+        source: "chemotaxis/processes/flagella_motor.py:50"
+        confidence: high
+      - name: "expected_thrust"
+        description: "Per-flagellum thrust at expected_pmf (Hughes & Morgan 1999)."
+        default_value: 0.5
+        unit:
+          value: "piconewton"
+          iri: null
+          ontology_label: null
+          ontology: "uo"
+          mapping_confidence: none
+        biological_meaning: { value: "motor thrust", iri: null }
+        source: "chemotaxis/processes/flagella_motor.py:52"
+        confidence: high
+      - name: "time_step"
+        description: "Integration timestep for flagella motor process."
+        default_value: 0.01
+        unit:
+          value: "second"
+          iri: "http://purl.obolibrary.org/obo/UO_0000010"
+          ontology_label: "second"
+          ontology: "uo"
+          mapping_confidence: high
+        biological_meaning: { value: "simulation timestep", iri: null }
+        source: "chemotaxis/processes/flagella_motor.py:54"
+        confidence: high
+    initial_conditions:
+      - name: "initial chemoreceptor activity (P_on)"
+        value: 0.3333
+        unit: null
+        source: "chemotaxis/processes/chemoreceptor_cluster.py:102"
+      - name: "initial methylation level (n_methyl)"
+        value: 2.0
+        unit:
+          value: "methyl groups (count, 0–8)"
+          iri: null
+          ontology_label: null
+          ontology: "uo"
+          mapping_confidence: none
+        source: "chemotaxis/processes/chemoreceptor_cluster.py:101"
+      - name: "initial CheR"
+        value: 0.00016
+        unit:
+          value: "millimolar"
+          iri: "http://purl.obolibrary.org/obo/UO_0000063"
+          ontology_label: "millimolar"
+          ontology: "uo"
+          mapping_confidence: high
+        source: "chemotaxis/processes/chemoreceptor_cluster.py:103"
+      - name: "initial CheB"
+        value: 0.00028
+        unit:
+          value: "millimolar"
+          iri: "http://purl.obolibrary.org/obo/UO_0000063"
+          ontology_label: "millimolar"
+          ontology: "uo"
+          mapping_confidence: high
+        source: "chemotaxis/processes/chemoreceptor_cluster.py:104"
+      - name: "initial CheY / CheY-P / CheZ / CheA"
+        value: { CheY: 2.59, CheY_P: 2.59, CheZ: 1.0, CheA: 1.0 }
+        unit:
+          value: "micromolar"
+          iri: "http://purl.obolibrary.org/obo/UO_0000064"
+          ontology_label: "micromolar"
+          ontology: "uo"
+          mapping_confidence: high
+        source: "chemotaxis/processes/flagella_motor.py:83-87"
+      - name: "internal ion concentrations (K, Na, Cl, PROTON)"
+        value: { K: 300, Na: 10, Cl: 10, PROTON: 0 }
+        unit:
+          value: "millimolar"
+          iri: "http://purl.obolibrary.org/obo/UO_0000063"
+          ontology_label: "millimolar"
+          ontology: "uo"
+          mapping_confidence: high
+        source: "chemotaxis/processes/membrane_potential.py:50-54"
+    data_inputs:
+      - name: "ligand_field (spatial diffusible field)"
+        purpose: "External chemoattractant concentration field over the 2D lattice consumed by ReceptorCluster via the external port."
+        format:
+          value: "in-memory ndarray (vivarium-cell make_field / Lattice composite)"
+          iri: null
+          ontology_label: null
+          ontology: "edam"
+          mapping_confidence: none
+        required: true
+        source: "chemotaxis/experiments/paper_experiments.py:52-57 (make_field, Lattice, StaticLattice imports)"
+      - name: "FlagellaChromosome data"
+        purpose: "Flagellar operon expression data (chromosome layout, regulation) for the flagella_expression composite."
+        format: { value: "Python module / pickled data", iri: null, ontology_label: null, ontology: "edam", mapping_confidence: none }
+        required: false
+        source: "chemotaxis/experiments/paper_experiments.py:80 (FlagellaChromosome import); chemotaxis/data/"
+  outputs:
+    - name: "chemoreceptor_activity (P_on) timeseries"
+      description: "Probability that the receptor cluster is in the active (on) state, per timestep."
+      quantity_kind: { value: "probability of activation", iri: null }
+      unit: { value: "dimensionless", iri: null, ontology_label: null, ontology: "uo", mapping_confidence: none }
+      format:
+        value: "CSV / in-memory timeseries (plotted via vivarium.plots)"
+        iri: "http://edamontology.org/format_3752"
+        ontology_label: "CSV"
+        ontology: "edam"
+        mapping_confidence: medium
+      destination: "out/processes/chemoreceptor_cluster/ (PROCESS_OUT_DIR)"
+      source: "chemotaxis/processes/chemoreceptor_cluster.py:14,17-20,131-153"
+    - name: "n_methyl timeseries"
+      description: "Average methylation level on receptor cluster (0–8)."
+      quantity_kind: { value: "methylation level", iri: "http://purl.obolibrary.org/obo/GO_0006479" }
+      unit: { value: "methyl groups", iri: null, ontology_label: null, ontology: "uo", mapping_confidence: none }
+      format: { value: "timeseries", iri: null, ontology_label: null, ontology: "edam", mapping_confidence: none }
+      destination: "out/processes/chemoreceptor_cluster/"
+      source: "chemotaxis/processes/chemoreceptor_cluster.py:31-33"
+    - name: "CheY_P timeseries"
+      description: "Phosphorylated CheY concentration over time."
+      quantity_kind: { value: "concentration", iri: null }
+      unit:
+        value: "micromolar"
+        iri: "http://purl.obolibrary.org/obo/UO_0000064"
+        ontology_label: "micromolar"
+        ontology: "uo"
+        mapping_confidence: high
+      format: { value: "timeseries", iri: null, ontology_label: null, ontology: "edam", mapping_confidence: none }
+      destination: "out/processes/flagella_motor/"
+      source: "chemotaxis/processes/flagella_motor.py"
+    - name: "motile_state"
+      description: "Cell motile state: 1=tumble, 0=run."
+      quantity_kind: { value: "discrete motor state", iri: null }
+      unit: { value: "categorical {0,1}", iri: null, ontology_label: null, ontology: "uo", mapping_confidence: none }
+      format: { value: "timeseries", iri: null, ontology_label: null, ontology: "edam", mapping_confidence: none }
+      destination: "out/processes/flagella_motor/"
+      source: "chemotaxis/processes/flagella_motor.py:89-91"
+    - name: "thrust / torque"
+      description: "Boundary thrust and torque applied to cell body in the lattice."
+      quantity_kind: { value: "force / torque", iri: null }
+      unit: { value: "piconewton / piconewton·µm", iri: null, ontology_label: null, ontology: "uo", mapping_confidence: none }
+      format: { value: "timeseries", iri: null, ontology_label: null, ontology: "edam", mapping_confidence: none }
+      destination: "out/processes/flagella_motor/"
+      source: "chemotaxis/processes/flagella_motor.py:96-99"
+    - name: "PMF (proton motive force)"
+      description: "Cross-membrane PMF computed from ion gradients."
+      quantity_kind: { value: "electric potential", iri: null }
+      unit:
+        value: "millivolt"
+        iri: "http://purl.obolibrary.org/obo/UO_0000247"
+        ontology_label: "millivolt"
+        ontology: "uo"
+        mapping_confidence: high
+      format: { value: "timeseries", iri: null, ontology_label: null, ontology: "edam", mapping_confidence: none }
+      destination: "out/processes/membrane_potential/"
+      source: "chemotaxis/processes/membrane_potential.py:32-46"
+    - name: "agent trajectories / multi-agent timeseries"
+      description: "Per-agent position and state over time when running lattice experiments."
+      quantity_kind: { value: "spatial position + state", iri: null }
+      unit: { value: "micrometer (positions)", iri: null, ontology_label: null, ontology: "uo", mapping_confidence: none }
+      format:
+        value: "in-memory dict + plots (PNG)"
+        iri: "http://edamontology.org/format_3603"
+        ontology_label: "PNG"
+        ontology: "edam"
+        mapping_confidence: medium
+      destination: "out/<composite>/<timestamp>/"
+      source: "chemotaxis/experiments/paper_experiments.py:38-40 (plot_simulation_output, plot_agents_multigen)"
+  experiment_protocol:
+    description: "A typical run sets a chemoattractant ligand timeline (pulse, gradient, or Brownian), initializes cells with ReceptorCluster pre-equilibrated to the initial ligand concentration, embeds cells as agents in a 2D Lattice or StaticLattice with an external ligand field, and integrates flagella motor + cell-internal processes for the configured duration. Outputs are emitted to memory or MongoDB and post-processed into figures."
+    timestep:
+      value: 0.01
+      unit: "second"
+      source: "chemotaxis/processes/flagella_motor.py:54"
+      confidence: medium
+    duration:
+      value: null
+      unit: "second"
+      source: "per-experiment in paper_experiments.py"
+      confidence: none
+    observables:
+      - "chemoreceptor_activity"
+      - "n_methyl"
+      - "CheY_P"
+      - "motile_state"
+      - "thrust"
+      - "torque"
+      - "PMF"
+      - "agent positions"
+    source: "chemotaxis/experiments/paper_experiments.py"
+
+provenance:
+  annotated_at: "2026-05-14T00:00:00Z"
+  annotated_by: "biomodel-annotator/0.1 via Claude"
+  source_root: "/mnt/c/Users/kebedey/projects/mism-center/vivarium-chemotaxis"
+  files_inspected:
+    - "README.md"
+    - "setup.py"
+    - "requirements.txt"
+    - "LICENSE"
+    - "pytest.ini"
+    - "chemotaxis/processes/chemoreceptor_cluster.py"
+    - "chemotaxis/processes/flagella_motor.py"
+    - "chemotaxis/processes/membrane_potential.py"
+    - "chemotaxis/composites/chemotaxis_master.py"
+    - "chemotaxis/experiments/paper_experiments.py"
+  ontology_lookups:
+    service: "EBI OLS via ols-ontology MCP"
+    embedding_models_available:
+      - { model: "llama-embed-nemotron-8b_pca512", can_embed: false }
+      - { model: "text-embedding-3-small_pca512", can_embed: false }
+    embedding_fallback_used: false
+  unmapped_fields:
+    - field_path: "model.model_class[?]=stochastic_model"
+      attempted_queries:
+        - { ontology: "mamo", query: "stochastic model", strategy: "lexical", hits: 5, accepted: false, reason: "No generic 'stochastic model' class in MAMO; closest hits are 'stochastic differential equation model' (MAMO:0000047), 'Markov model' (MAMO:0000193), 'stochastic cellular automaton'. Resolved by using model_class=Markov model for motor switching and a separate determinism='hybrid' flag rather than a stand-alone stochastic-model class." }
+    - field_path: "model.biology.molecular_entities[0] (alpha-methyl-DL-aspartate / MeAsp)"
+      attempted_queries:
+        - { ontology: "chebi", query: "alpha-methyl-DL-aspartate", strategy: "lexical", hits: 0, accepted: false, reason: "no hits" }
+        - { ontology: "chebi", query: "methylaspartate", strategy: "lexical", hits: 5, accepted: false, reason: "hits are stereoisomers (DL-threo-beta, N-methyl-D, threo-3-methyl-L)" }
+      note: "Accepted CHEBI:47980 (threo-3-methyl-L-aspartic acid) as the closest canonical methylaspartate; mapping_confidence: medium. Curator should confirm intended stereoisomer."
+    - field_path: "io.inputs.parameters[?].unit (piconewton)"
+      attempted_queries:
+        - { ontology: "uo", query: "piconewton", strategy: "lexical", hits: 0, accepted: false, reason: "no hits; UO has 'newton' but no SI-prefixed piconewton class" }
+        - { ontology: "uo", query: "piconewton", strategy: "embedding", hits: 0, accepted: false, reason: "embedding fallback unavailable (no can_embed=true model in deployment)" }
+    - field_path: "io.inputs.parameters[?].unit (per second, per micromolar per second, k_B*T)"
+      attempted_queries:
+        - { ontology: "uo", query: "per second / per micromolar per second / k_B*T", strategy: "lexical (not performed in batch)", hits: 0, accepted: false, reason: "Compound and natural-unit fields; UO has no exact term for k_B*T or '1/uM/s'. Skipped to keep run reproducible — would need decomposition." }
+        - { ontology: "uo", query: "(same)", strategy: "embedding", hits: 0, accepted: false, reason: "embedding fallback unavailable" }
+    - field_path: "model.biology.proteins_genes[*].identifier (Tar, Tsr, CheR, CheB, CheY, CheZ, CheA)"
+      attempted_queries:
+        - { ontology: "(external)", query: "UniProt accessions for E. coli Che proteins", strategy: "not performed", hits: 0, accepted: false, reason: "UniProt is external to OLS; left null per schema (curator to fill, e.g. CheY=UniProt P0AE67 for E. coli K-12)." }
+  partial_annotation_scope:
+    in_scope:
+      - "chemotaxis/processes/chemoreceptor_cluster.py"
+      - "chemotaxis/processes/flagella_motor.py"
+      - "chemotaxis/processes/membrane_potential.py"
+      - "chemotaxis/composites/chemotaxis_master.py (header only)"
+      - "chemotaxis/experiments/paper_experiments.py (header only)"
+    deferred:
+      - path: "chemotaxis/processes/coarse_motor.py"
+        reason: "Alternate coarse-grained motor implementation; same parameter pattern as flagella_motor; deferred for budget."
+      - path: "chemotaxis/composites/{chemotaxis_flagella,chemotaxis_minimal,flagella_expression,transport_metabolism}.py"
+        reason: "Additional composites that re-wire the same processes; not needed for first-pass identity/IO."
+      - path: "chemotaxis/data/* and chemotaxis/reference_data/*"
+        reason: "Reference datasets (flagella chromosome, etc.); referenced via imports but not opened."
+      - path: "chemotaxis/plots/*"
+        reason: "Plot helpers — not part of model semantics."
+  human_review_required: true
+  notes: "First-pass annotation. Highest-priority curator tasks: (1) confirm MeAsp ChEBI identity / stereoisomer, (2) fill UniProt accessions for Tar/Tsr/CheR/CheB/CheY/CheZ/CheA, (3) verify units for k_y / omega / g_0 / piconewton (UO lacks SI-prefixed terms for some), (4) record canonical experiment duration per figure id."
